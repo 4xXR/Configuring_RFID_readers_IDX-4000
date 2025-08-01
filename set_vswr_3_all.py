@@ -9,7 +9,7 @@ import csv
 # === CONFIGURACIÓN BASE ===
 BASE_DIR = Path(__file__).resolve().parent
 IP_FILE = BASE_DIR / "data" / "ips.txt"
-OUTPUT_FILE = BASE_DIR / "vswr_applied_results.csv"
+OUTPUT_FILE = BASE_DIR / "output" / "vswr_applied_results.csv"
 
 # === SEGURIDAD: Cargar credenciales desde .env ===
 load_dotenv()
