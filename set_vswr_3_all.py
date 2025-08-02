@@ -5,11 +5,17 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 import csv
+from datetime import datetime
 
 # === CONFIGURACIÓN BASE ===
 BASE_DIR = Path(__file__).resolve().parent
 IP_FILE = BASE_DIR / "data" / "ips.txt"
-OUTPUT_FILE = BASE_DIR / "output" / "vswr_applied_results.csv"
+
+# Crear nombre dinámico con timestamp
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR.mkdir(exist_ok=True)
+OUTPUT_FILE = OUTPUT_DIR / f"vswr_applied_results_{timestamp}.csv"
 
 # === SEGURIDAD: Cargar credenciales desde .env ===
 load_dotenv()
