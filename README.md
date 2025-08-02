@@ -1,86 +1,89 @@
-## 📡 IDX-4000 RFID Reader Manager
+# 📡 IDX-4000 Automation Toolkit
 
-Este proyecto en Python permite automatizar dos tareas clave para lectores RFID IDX-4000:
-
-1. 🔍 Obtener la versión de firmware y el Product Code de cada lector.
-2. ⚙️ Configurar el valor de VSWR (Reverse Power Threshold) a 3 dB en múltiples dispositivos automáticamente.
+Automatización en Python para la gestión remota de lectores RFID **Sensormatic IDX-4000**, incluyendo verificación de firmware, lectura y configuración del umbral VSWR.
 
 ---
 
-### 📁 Estructura del proyecto
+## 🧰 Requisitos
+
+- Python 3.8+
+- Librerías:
+  - `requests`
+  - `python-dotenv`
+  - `urllib3`
+- Archivo `.env` con credenciales de acceso.
+- Archivo `data/ips.txt` con las IPs, una por línea.
+
+---
+
+## 📁 Estructura del Proyecto
 
 ```
-idx4000-manager/
+.
 ├── data/
-│   └── ip_list.txt           # Lista de IPs, una por línea
-├── .env                      
-├── get_firmware_info.py      # Script para obtener firmware y product code
-├── set_vswr_threshold.py     # Script para aplicar VSWR = 3
+│   └── ips.txt
 ├── output/
-│   ├── idx4000_firmware_results.csv
-│   └── vswr_config_results.csv
+│   └── vswr_threshold_values_<timestamp>.csv
+│   └── vswr_applied_results_<timestamp>.csv
+│   └── idx4000_firmware_results.csv
+├── .env
+├── check_firmware_idx4000.py
+├── vswr_current_value.py
+├── set_cswr_3_all.py
 └── README.md
 ```
+
 ---
 
-### 📦 Requisitos
+## 🔍 1. Verificación de Firmware (`check_firmware_idx4000.py`)
 
-Instala las dependencias necesarias con:
+Consulta el firmware y código de producto de cada IDX-4000 desde su interfaz web.
+
+- Autenticación HTTP Digest
+- URL objetivo: `/index.html`
+- Salida: `idx4000_firmware_results.csv`
+
+---
+
+## 📊 2. Lectura del umbral VSWR (`vswr_current_value.py`)
+
+Lee el valor actual configurado de VSWR desde `/rfidsettings.html`.
+
+- Analiza el HTML y extrae el valor con regex.
+- Cada ejecución guarda un CSV con fecha/hora:
+  ```
+  output/vswr_threshold_values_YYYYMMDD_HHMMSS.csv
+  ```
+
+---
+
+## 🛠 3. Aplicación de VSWR (`set_cswr_3_all.py`)
+
+Envía un `POST` al endpoint `/cgi-bin/llrp.cgi` para configurar VSWR = 0.
+
+- Payload:
+  ```text
+  VSWR_Th=0
+  applyNow=on
+  ```
+- Resultados detallados por IP en CSV con timestamp:
+  ```
+  output/vswr_applied_results_YYYYMMDD_HHMMSS.csv
+  ```
+
+---
+
+## ⚙️ Uso
 
 ```bash
-pip install -r requirements.txt
-```
----
-
-### 🛠️ Uso
-
-#### 1. Obtener firmware y product code
-
-```bash
-python get_firmware_info.py
-```
-
-Esto creará un archivo `output/idx4000_firmware_results.csv` con información como firmware version and product code de cada reader:
-
-```
-
-```
-
-#### 2. Aplicar configuración VSWR = 3
-
-```bash
-python set_vswr_threshold.py
-```
-
-Esto enviará un POST a cada dispositivo compatible y registrará los resultados en `output/vswr_config_results.csv`:
-
-```
-IP,VSWR_Result
-10.x.y.z,Success
-...
+python check_firmware_idx4000.py
+python vswr_current_value.py
+python set_cswr_3_all.py
 ```
 
 ---
 
-### ✅ Recomendaciones
+## 🧪 Notas
 
-- Verifica la versión de firmware antes de aplicar la configuración. Algunas versiones antiguas no permiten cambiar el valor de VSWR.
-- Asegúrate de estar en una red confiable, ya que el script desactiva la verificación de certificados SSL (`verify=False`).
-- Revisa los logs generados para diagnosticar errores de red o autenticación.
-
----
-
-### 🧪 Pruebas
-
-Ambos scripts tienen manejo básico de errores: timeout, autenticación fallida y dispositivos fuera de línea.
-
-Puedes ampliar con:
-- Validaciones de versión mínima compatible
-- Reintentos en fallos de red
-- Logging más detallado
-
----
-
-### 📄 Licencia
-
-MIT License. Uso libre bajo tu propio riesgo.
+- Se ignoran advertencias SSL porque los lectores usan certificados no válidos.
+- Asegúrate de que la red permita conectividad directa a las IPs especificadas.
