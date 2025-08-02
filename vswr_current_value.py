@@ -6,6 +6,7 @@ import csv
 from dotenv import load_dotenv
 import re
 from pathlib import Path
+from datetime import datetime 
 
 # Ignorar advertencias SSL
 requests.packages.urllib3.disable_warnings(category=InsecureRequestWarning)
@@ -19,6 +20,12 @@ PASSWORD = os.getenv("IDX_PASS")
 BASE_DIR = Path(__file__).resolve().parent
 IP_FILE = BASE_DIR / "data" / "ips.txt"
 OUTPUT_FILE = BASE_DIR / "output" / "vswr_threshold_values.csv"
+
+# Crear nombre dinámico con timestamp
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR.mkdir(exist_ok=True)
+OUTPUT_FILE = OUTPUT_DIR / f"vswr_threshold_values_{timestamp}.csv"
 
 try:
     with open(IP_FILE, "r") as f:

@@ -31,11 +31,11 @@ except FileNotFoundError:
     print(f"❌ No se encontró el archivo de IPs: {IP_FILE}")
     exit(1)
 
-# === Enviar VSWR_Th = 3 ===
+# === Enviar VSWR_Th = 0 ===
 def aplicar_vswr(ip):
     url = f"https://{ip}/cgi-bin/llrp.cgi"
     payload = {
-        "VSWR_Th": "3",
+        "VSWR_Th": "0",
         "applyNow": "on"
     }
     try:
@@ -50,7 +50,7 @@ def aplicar_vswr(ip):
 # === Proceso principal ===
 resultados = []
 
-print(f"🔧 Aplicando VSWR = 3 a {len(ip_list)} RFID readers...\n")
+print(f"🔧 Aplicando VSWR = 0 a {len(ip_list)} RFID readers...\n")
 
 for ip in ip_list:
     resultado = aplicar_vswr(ip)
